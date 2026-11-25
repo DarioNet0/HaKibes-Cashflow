@@ -1,6 +1,6 @@
-import os
 from collections import OrderedDict
 from datetime import date, timedelta
+from pathlib import Path
 
 import pandas as pd
 from faker import Faker
@@ -11,6 +11,8 @@ Faker.seed(42)
 START_DATE = date(2023, 1, 1)
 END_DATE = date.today()
 YEARLY_INFLATION = 0.05
+PROJECT_DIR = Path(__file__).resolve().parents[2]
+RAW_DIR = PROJECT_DIR / "data" / "raw"
 
 rows = []
 
@@ -112,8 +114,8 @@ for month in month_starts(START_DATE, END_DATE):
 
 df = pd.DataFrame(rows).sort_values("competence_date").reset_index(drop=True)
 
-os.makedirs("Data", exist_ok=True)
-df.to_csv("Data/ExpenseData.csv", index=False, encoding="utf-8-sig")
+RAW_DIR.mkdir(parents=True, exist_ok=True)
+df.to_csv(RAW_DIR / "ExpenseData.csv", index=False, encoding="utf-8-sig")
 
 print(df.head())
 print(f"\nRows: {len(df)} | Missing amounts: {df['amount'].isna().sum()}")

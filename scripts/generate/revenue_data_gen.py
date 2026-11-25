@@ -1,6 +1,6 @@
-import os
 from collections import OrderedDict
 from datetime import date
+from pathlib import Path
 
 import pandas as pd
 from faker import Faker
@@ -8,6 +8,9 @@ from faker.providers import DynamicProvider
 
 fake = Faker("pt_BR")
 Faker.seed(42)
+
+PROJECT_DIR = Path(__file__).resolve().parents[2]
+RAW_DIR = PROJECT_DIR / "data" / "raw"
 
 fake.add_provider(DynamicProvider(
     provider_name="payment_method",
@@ -61,8 +64,8 @@ for _ in range(100000):
 df = pd.DataFrame(rows).sort_values("sale_date")
 df["sale_amount"] = (df["unit_price"] * df["quantity"]).round(2)
 
-os.makedirs("Data", exist_ok=True)
-df.to_csv("Data/RevenueData.csv", index=False, encoding="utf-8-sig")
+RAW_DIR.mkdir(parents=True, exist_ok=True)
+df.to_csv(RAW_DIR / "RevenueData.csv", index=False, encoding="utf-8-sig")
 
 print(df.head())
 print(f"Rows: {len(df)} | Missing amounts: {df['sale_amount'].isna().sum()}")
