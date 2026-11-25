@@ -13,3 +13,8 @@ __pycache__/
 
 # Generated data (recreate by running the scripts)
 Data/*.csv
+
+# dbt
+cashflow_dbt/target/
+cashflow_dbt/dbt_packages/
+cashflow_dbt/logs/
