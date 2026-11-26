@@ -1,0 +1,113 @@
+version: 2
+
+models:
+  - name: stg_expenses
+    columns:
+      - name: expense_id
+        data_tests:
+          - unique
+          - not_null
+
+      - name: competence_date
+        data_tests:
+          - not_null
+
+      - name: status
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['Paid', 'Open']
+
+      - name: payment_date
+        data_tests:
+          - not_null
+          - not_before:
+              arguments:
+                compare_to: competence_date
+
+      - name: amount
+        data_tests:
+          - not_null
+          - not_negative
+
+      - name: supplier_cnpj
+        data_tests:
+          - length_check:
+              arguments:
+                target_length: 14
+
+      - name: statement_group
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['Operating Expenses', 'Deductions from Revenue', 'Selling Expenses', 'Cost of Goods Sold', 'Administrative Expenses']
+
+      - name: payment_method
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [ 'Boleto', 'Credit Card', 'PIX', 'Bank Transfer' ]
+
+  - name: stg_revenue
+    columns:
+      - name: sale_id
+        data_tests:
+          - not_null
+          - unique
+
+      - name: sale_date
+        data_tests:
+          - not_null
+
+      - name: customer_id
+        data_tests:
+          - not_null
+
+      - name: customer_type
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['Company', 'Individual']
+
+      - name: state
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['AC', 'AL', 'AM', 'AP', 'BA', 'CE', 'DF', 'ES', 'GO', 'MA', 'MG', 'MS', 'MT', 'PA', 'PB', 'PE', 'PI', 'PR', 'RJ', 'RN', 'RO', 'RR', 'RS', 'SC', 'SE', 'SP', 'TO']
+
+      - name: product
+        data_tests:
+          - not_null
+
+      - name: unit_price
+        data_tests:
+          - not_null
+          - not_negative
+
+      - name: quantity
+        data_tests:
+          - not_null
+          - not_negative
+
+      - name: sale_amount
+        data_tests:
+          - not_null
+          - not_negative
+
+      - name: payment_method
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['Boleto', 'Credit Card', 'Debit Card', 'Gift Card', 'PIX']
+
+      - name: phone_type
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['regular', 'service']
