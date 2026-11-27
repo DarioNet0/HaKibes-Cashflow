@@ -1,0 +1,91 @@
+Table fact_revenue {
+  sale_id varchar [note: 'degenerate dimension']
+  sk_sale_date int
+  sk_customer int
+  sk_product int
+  sk_payment_method int
+  quantity int
+  unit_price numeric [note: 'non-additive']
+  sale_amount numeric
+  Note: 'Grain: one row per product per sale'
+}
+
+Table fact_expense {
+  expense_id varchar [note: 'degenerate dimension']
+  sk_competence_date int [note: 'DRE']
+  sk_payment_date int [note: 'cash flow, -1 if unpaid']
+  sk_supplier int
+  sk_category int
+  sk_payment_method int
+  payment_status varchar [note: 'paid or pending']
+  amount numeric
+  Note: 'Grain: one row per expense'
+}
+
+Table dim_date {
+  sk_date int [pk, note: 'yyyymmdd, -1 = unknown']
+  full_date date
+  day int
+  month int
+  month_name varchar
+  quarter int
+  year int
+  weekday varchar
+  is_weekend boolean
+}
+
+Table dim_customer {
+  sk_customer int [pk]
+  bk_customer_id varchar
+  customer_type varchar
+  customer_name varchar
+  document varchar
+  email varchar
+  street varchar
+  street_number varchar
+  neighborhood varchar
+  zip_code varchar
+  city varchar
+  state varchar
+  phone_digits varchar
+  phone_type varchar
+  area_code varchar
+}
+
+Table dim_product {
+  sk_product int [pk]
+  bk_product_id varchar
+  product varchar
+}
+
+Table dim_supplier {
+  sk_supplier int [pk]
+  supplier_cnpj varchar [note: 'business key']
+  supplier_name varchar
+}
+
+Table dim_category {
+  sk_category int [pk]
+  category varchar
+  subcategory varchar
+  statement_group varchar [note: 'DRE line']
+  statement_order int [note: 'DRE line order']
+}
+
+Table dim_payment_method {
+  sk_payment_method int [pk]
+  payment_method varchar
+}
+
+// fact_revenue
+Ref: fact_revenue.sk_sale_date > dim_date.sk_date
+Ref: fact_revenue.sk_customer > dim_customer.sk_customer
+Ref: fact_revenue.sk_product > dim_product.sk_product
+Ref: fact_revenue.sk_payment_method > dim_payment_method.sk_payment_method
+
+// fact_expense (dim_date is used twice: role-playing)
+Ref: fact_expense.sk_competence_date > dim_date.sk_date
+Ref: fact_expense.sk_payment_date > dim_date.sk_date
+Ref: fact_expense.sk_supplier > dim_supplier.sk_supplier
+Ref: fact_expense.sk_category > dim_category.sk_category
+Ref: fact_expense.sk_payment_method > dim_payment_method.sk_payment_method
