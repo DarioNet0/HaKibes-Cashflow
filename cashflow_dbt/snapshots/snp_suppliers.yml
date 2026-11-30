@@ -1,0 +1,10 @@
+snapshots:
+  - name: snp_suppliers
+    relation: ref('int_suppliers')
+    config:
+      schema: snapshots
+      unique_key: supplier_cnpj
+      strategy: check
+      check_cols: 'all'
+      dbt_valid_to_current: "'9999-12-31'"
+

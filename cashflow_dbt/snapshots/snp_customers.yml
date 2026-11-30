@@ -1,0 +1,9 @@
+snapshots:
+  - name: snp_customers
+    relation: ref('int_customers')
+    config:
+      schema: snapshots
+      unique_key: customer_id
+      strategy: check
+      check_cols: 'all'
+      dbt_valid_to_current: "'9999-12-31'"

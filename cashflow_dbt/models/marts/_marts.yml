@@ -1,0 +1,48 @@
+version: 2
+
+models:
+  - name: dim_date
+    columns:
+      - name: sk_date
+        data_tests:
+          - not_null
+          - unique
+
+  - name: dim_payment_method
+    columns:
+      - name: sk_payment_method
+        data_tests:
+          - unique
+          - not_null
+
+      - name: payment_method
+        data_tests:
+          - not_null
+
+  - name: dim_product
+    columns:
+      - name: sk_product
+        data_tests:
+          - unique
+          - not_null
+
+  - name: dim_customer
+    columns:
+      - name: sk_customer
+        data_tests:
+          - unique
+          - not_null
+
+  - name: dim_category
+    columns:
+      - name: sk_category
+        data_tests:
+          - not_null
+          - unique
+
+  - name: dim_supplier
+    columns:
+      - name: sk_supplier
+        data_tests:
+          - not_null
+          - unique

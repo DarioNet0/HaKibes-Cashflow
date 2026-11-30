@@ -1,0 +1,21 @@
+version: 2
+
+models:
+  - name: int_customers
+    columns:
+      - name: customer_id
+        data_tests:
+          - unique
+          - not_null
+
+      - name: document
+        data_tests:
+          - unique
+          - not_null
+
+  - name: int_suppliers
+    columns:
+      - name: supplier_cnpj
+        data_tests:
+          - unique
+          - not_null
