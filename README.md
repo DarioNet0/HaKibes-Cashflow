@@ -274,4 +274,4 @@ The report connects to the gold schema in **Import mode** with the read-only `po
 
 ## Author
 
-**Neto** — Data Scientist working with the Microsoft BI stack (SQL Server, SSIS, SSAS, Power BI), moving toward data engineering.
+**Neto** — Data Engineer working with the Microsoft BI stack (SQL Server, SSIS, SSAS, Power BI), moving toward data engineering.
