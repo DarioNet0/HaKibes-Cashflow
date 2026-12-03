@@ -12,9 +12,12 @@ __pycache__/
 .env
 
 # Generated data (recreate by running the scripts)
-Data/*.csv
+data/
 
 # dbt
 cashflow_dbt/target/
 cashflow_dbt/dbt_packages/
 cashflow_dbt/logs/
+.vscode/
+logs/
+cashflow_dbt/.user.yml
