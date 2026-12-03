@@ -1,0 +1,106 @@
+table 'gold fact_expenses'
+	lineageTag: 9632a20f-05d4-45d3-9626-d6be6dafd461
+
+	column expense_id
+		dataType: string
+		lineageTag: 4e7f30f7-c256-497e-b22c-0510c794d62e
+		summarizeBy: none
+		sourceColumn: expense_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column competence_date
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: f015a8cc-c1e4-4605-9068-89e3634a666d
+		summarizeBy: none
+		sourceColumn: competence_date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column sk_competence_date
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: ca672af8-c653-473a-89a1-740dbe43e18a
+		summarizeBy: none
+		sourceColumn: sk_competence_date
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column sk_payment_date
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 5a1c0226-cc94-4ee4-8329-33b018ee79df
+		summarizeBy: none
+		sourceColumn: sk_payment_date
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column sk_supplier
+		dataType: string
+		isHidden
+		lineageTag: 33c950fa-32a8-4a8d-b13d-77f192682b0f
+		summarizeBy: none
+		sourceColumn: sk_supplier
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column sk_category
+		dataType: string
+		isHidden
+		lineageTag: 279f05bd-59d7-47a2-9329-7ec33dae3ffa
+		summarizeBy: none
+		sourceColumn: sk_category
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column sk_payment_method
+		dataType: string
+		isHidden
+		lineageTag: 257824da-c58b-4934-90a5-ecedcce81e89
+		summarizeBy: none
+		sourceColumn: sk_payment_method
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column payment_status
+		dataType: string
+		lineageTag: 33a0fb1e-f292-495c-bebd-69351fe57630
+		summarizeBy: none
+		sourceColumn: payment_status
+
+		annotation SummarizationSetBy = Automatic
+
+	column amount
+		dataType: double
+		lineageTag: de7994cf-f4c5-45bb-9c95-fcaa98956176
+		summarizeBy: sum
+		sourceColumn: amount
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition 'gold fact_expenses' = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database("192.168.122.1:5433", "cashflow"),
+				    gold_fact_expenses = Source{[Schema="gold",Item="fact_expenses"]}[Data]
+				in
+				    gold_fact_expenses
+

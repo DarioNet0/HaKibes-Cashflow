@@ -1,6 +1,3 @@
--- raw landing tables, loaded by scripts/load (truncate + insert)
--- column names match the csv headers written by scripts/generate
-
 create table if not exists bronze.expenses (
     expense_id      varchar(40),
     competence_date date,

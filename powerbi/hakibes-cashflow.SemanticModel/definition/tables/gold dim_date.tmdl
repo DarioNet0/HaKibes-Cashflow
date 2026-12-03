@@ -1,0 +1,123 @@
+table 'gold dim_date'
+	lineageTag: b19097a0-2ce7-4e3e-8b0d-e93e4824b470
+
+	column sk_date
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 7705b3dc-0270-41b6-9d18-e5798f639172
+		summarizeBy: none
+		sourceColumn: sk_date
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column full_date
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 8698ef3f-411b-4b5c-934e-4a16cf0db901
+		summarizeBy: none
+		sourceColumn: full_date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column year
+		dataType: int64
+		formatString: 0
+		lineageTag: 13909fc7-3788-4d59-9d27-1085fec94af6
+		summarizeBy: none
+		sourceColumn: year
+
+		annotation SummarizationSetBy = Automatic
+
+	column quarter
+		dataType: int64
+		formatString: 0
+		lineageTag: 60bedaac-19a6-4cc6-8650-e401d44b9fc7
+		summarizeBy: none
+		sourceColumn: quarter
+
+		annotation SummarizationSetBy = Automatic
+
+	column month_number
+		dataType: int64
+		formatString: 0
+		lineageTag: 643f31a7-8b20-47e3-bc30-cc1510566f66
+		summarizeBy: none
+		sourceColumn: month_number
+
+		annotation SummarizationSetBy = Automatic
+
+	column month_padded
+		dataType: string
+		lineageTag: 417f261f-f87f-4f57-bbc6-b7cd2eaaf8b5
+		summarizeBy: none
+		sourceColumn: month_padded
+
+		annotation SummarizationSetBy = Automatic
+
+	column month_name
+		dataType: string
+		lineageTag: 41040a64-3e62-45a8-8a26-25735ae41a64
+		summarizeBy: none
+		sourceColumn: month_name
+		sortByColumn: month_number
+
+		annotation SummarizationSetBy = Automatic
+
+	column year_month
+		dataType: string
+		lineageTag: 7b6a1ba5-81db-4e12-88d8-ef4ca9c2528d
+		summarizeBy: none
+		sourceColumn: year_month
+
+		annotation SummarizationSetBy = Automatic
+
+	column day
+		dataType: int64
+		formatString: 0
+		lineageTag: 646503e0-9408-4fb3-9a98-7e6506c9829b
+		summarizeBy: none
+		sourceColumn: day
+
+		annotation SummarizationSetBy = Automatic
+
+	column weekday_number
+		dataType: int64
+		formatString: 0
+		lineageTag: 40d23f11-c101-4aba-86ac-dcc402c6c73e
+		summarizeBy: none
+		sourceColumn: weekday_number
+
+		annotation SummarizationSetBy = Automatic
+
+	column weekday_name
+		dataType: string
+		lineageTag: 2aa310fa-bbbc-4bbc-87ec-abeca7f29913
+		summarizeBy: none
+		sourceColumn: weekday_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_weekend
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 58badd4e-353e-4998-8e1b-07aa410f0463
+		summarizeBy: none
+		sourceColumn: is_weekend
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'gold dim_date' = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database("192.168.122.1:5433", "cashflow"),
+				    gold_dim_date = Source{[Schema="gold",Item="dim_date"]}[Data],
+				    #"Removed Blank Dates" = Table.SelectRows(gold_dim_date, each [full_date] <> null)
+				in
+				    #"Removed Blank Dates"
+

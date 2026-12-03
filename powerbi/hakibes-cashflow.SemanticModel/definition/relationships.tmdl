@@ -1,0 +1,37 @@
+relationship a51e766b-8fcf-62d1-ac09-fdb7e8fcc331
+	fromColumn: 'gold fact_revenue'.sk_sale_date
+	toColumn: 'gold dim_date'.sk_date
+
+relationship a52fa071-51af-3985-58bc-f11dd3949300
+	fromColumn: 'gold fact_revenue'.sk_product
+	toColumn: 'gold dim_product'.sk_product
+
+relationship 568251c3-614f-5f33-2c6a-0e8ee7781d04
+	fromColumn: 'gold fact_revenue'.sk_payment_method
+	toColumn: 'gold dim_payment_method'.sk_payment_method
+
+relationship 1fb4553d-a4d4-8ceb-566c-2938b3d868c5
+	fromColumn: 'gold fact_revenue'.sk_customer
+	toColumn: 'gold dim_customer'.sk_customer
+
+relationship 018c9b63-33e1-3ef4-c886-b73c97669c29
+	fromColumn: 'gold fact_expenses'.sk_supplier
+	toColumn: 'gold dim_supplier'.sk_supplier
+
+relationship 31aa06ea-b9d3-f331-406f-6c3ea02b9b83
+	fromColumn: 'gold fact_expenses'.sk_payment_method
+	toColumn: 'gold dim_payment_method'.sk_payment_method
+
+relationship 1f39f740-da24-ad6e-2cee-9a956d02ffda
+	isActive: false
+	fromColumn: 'gold fact_expenses'.sk_payment_date
+	toColumn: 'gold dim_date'.sk_date
+
+relationship 017799d9-b5cb-754e-8be9-fdc46a859d79
+	fromColumn: 'gold fact_expenses'.sk_competence_date
+	toColumn: 'gold dim_date'.sk_date
+
+relationship b205752e-e6ba-3409-8536-dd787524992f
+	fromColumn: 'gold fact_expenses'.sk_category
+	toColumn: 'gold dim_category'.sk_category
+

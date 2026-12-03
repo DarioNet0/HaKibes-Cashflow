@@ -1,0 +1,8 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/page/2.1.0/schema.json",
+  "name": "2365d856ccaf1ef74662",
+  "displayName": "Cash Flow",
+  "displayOption": "FitToPage",
+  "height": 1080,
+  "width": 1920
+}

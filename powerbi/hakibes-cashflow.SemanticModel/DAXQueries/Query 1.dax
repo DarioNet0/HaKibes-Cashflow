@@ -1,0 +1,3 @@
+EVALUATE
+	max('gold fact_revenue'[sale_date])
+	

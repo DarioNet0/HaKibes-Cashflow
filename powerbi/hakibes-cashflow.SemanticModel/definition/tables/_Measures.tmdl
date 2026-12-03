@@ -1,0 +1,218 @@
+table _Measures
+	lineageTag: 1816b22b-ea93-48bc-8e44-c76f32310902
+
+	measure 'Total Revenue' = SUM ( 'gold fact_revenue'[sale_amount] )
+		formatString: #,##0.00
+		displayFolder: Base
+		lineageTag: 29bd3401-8c29-42b8-b59a-488a1ba0d6e0
+
+	measure 'Total Expenses' = SUM ( 'gold fact_expenses'[amount] )
+		formatString: #,##0.00
+		displayFolder: Base
+		lineageTag: 099dc317-d2dc-4056-93f6-cd7f33a43d41
+
+	measure 'Net Result' = [Total Revenue] - [Total Expenses]
+		formatString: #,##0.00
+		displayFolder: Overview
+		lineageTag: 55a5084b-7827-49f5-bd87-ba37db7bfb7c
+
+	measure 'Net Margin %' = DIVIDE ( [Net Result], [Net Revenue] )
+		formatString: 0.0%
+		displayFolder: Overview
+		lineageTag: ce8cdeb1-5f06-4a93-a711-f59d0ac05d19
+
+	measure 'Revenue YTD' =
+			VAR _lastDataDate =
+			    CALCULATE ( MAX ( 'gold fact_revenue'[sale_date] ), REMOVEFILTERS () )
+			RETURN
+			    CALCULATE (
+			        CALCULATE ( [Total Revenue], DATESYTD ( 'gold dim_date'[full_date] ) ),
+			        KEEPFILTERS ( 'gold dim_date'[full_date] <= _lastDataDate )
+			    )
+		formatString: #,##0.00
+		displayFolder: Overview
+		lineageTag: bee61418-8391-4a68-9691-754bbbd7e806
+
+	measure 'Revenue YTD LY' =
+			VAR _lastDataDate =
+			    CALCULATE ( MAX ( 'gold fact_revenue'[sale_date] ), REMOVEFILTERS () )
+			RETURN
+			    CALCULATE (
+			        CALCULATE (
+			            [Total Revenue],
+			            SAMEPERIODLASTYEAR ( DATESYTD ( 'gold dim_date'[full_date] ) )
+			        ),
+			        KEEPFILTERS ( 'gold dim_date'[full_date] <= _lastDataDate )
+			    )
+		formatString: #,##0.00
+		displayFolder: Overview
+		lineageTag: 31725be2-3b3e-4026-951d-b138c06e62c8
+
+	measure 'YTD Growth %' =
+			VAR _current = [Revenue YTD]
+			VAR _lastYear = [Revenue YTD LY]
+			RETURN
+			    DIVIDE ( _current - _lastYear, _lastYear )
+		formatString: 0.0%
+		displayFolder: Overview
+		lineageTag: 391e3a2d-8450-4160-9634-039513debce6
+
+	measure 'Total Quantity' = SUM ( 'gold fact_revenue'[quantity] )
+		formatString: #,##0
+		displayFolder: Base
+		lineageTag: 640ebe3b-8003-465d-9708-8ec5480f0269
+
+	measure 'Sales Count' = DISTINCTCOUNT ( 'gold fact_revenue'[sale_id] )
+		formatString: #,##0
+		displayFolder: Base
+		lineageTag: 40387135-3876-4030-b932-c6f422efb422
+
+	measure 'Average Ticket' = DIVIDE ( [Total Revenue], [Sales Count] )
+		formatString: #,##0.00
+		displayFolder: Overview
+		lineageTag: 2984acac-8789-4866-a8de-71dc8c114d31
+
+	measure 'Cash Inflow' = [Total Revenue]
+		formatString: #,##0.00
+		displayFolder: Cash Flow
+		lineageTag: 16c803d2-50d2-4f74-b481-770ebf9b740b
+
+	measure 'Cash Outflow' =
+			CALCULATE (
+			    [Total Expenses],
+			    USERELATIONSHIP ( 'gold fact_expenses'[sk_payment_date], 'gold dim_date'[sk_date] ),
+			    KEEPFILTERS ( NOT ISBLANK ( 'gold dim_date'[full_date] ) )
+			)
+		formatString: #,##0.00
+		displayFolder: Cash Flow
+		lineageTag: c72b049a-bfa6-44f0-98df-6f63813ab612
+
+	measure 'Net Cash Flow' = [Cash Inflow] - [Cash Outflow]
+		formatString: #,##0.00
+		displayFolder: Cash Flow
+		lineageTag: fc440627-df49-498d-9833-e2a02ce30737
+
+	measure 'Cumulative Cash Balance' =
+			VAR _lastVisibleDate = MAX ( 'gold dim_date'[full_date] )
+			RETURN
+			    CALCULATE (
+			        [Net Cash Flow],
+			        'gold dim_date'[full_date] <= _lastVisibleDate
+			    )
+		formatString: #,##0.00
+		displayFolder: Cash Flow
+		lineageTag: 883a9119-2aab-46b3-9d33-460923628c56
+
+	measure 'Average Days to Pay' =
+			CALCULATE (
+			    AVERAGEX (
+			        'gold fact_expenses',
+			        VAR _paymentDate =
+			            LOOKUPVALUE ( 'gold dim_date'[full_date], 'gold dim_date'[sk_date], 'gold fact_expenses'[sk_payment_date] )
+			        RETURN
+			            IF (
+			                NOT ISBLANK ( _paymentDate ),
+			                DATEDIFF ( 'gold fact_expenses'[competence_date], _paymentDate, DAY )
+			            )
+			    ),
+			    USERELATIONSHIP ( 'gold fact_expenses'[sk_payment_date], 'gold dim_date'[sk_date] ),
+			    KEEPFILTERS ( NOT ISBLANK ( 'gold dim_date'[full_date] ) )
+			)
+		formatString: 0.0
+		displayFolder: Cash Flow
+		lineageTag: f4963930-19a9-4761-abd8-be36fff2f9a3
+
+	measure 'Supplier Share %' =
+			DIVIDE (
+			    [Cash Outflow],
+			    CALCULATE ( [Cash Outflow], ALL ( 'gold dim_supplier' ) )
+			)
+		formatString: 0.0%
+		displayFolder: Cash Flow
+		lineageTag: 902336c2-fac7-4a9d-8d99-2ee29e47a5c9
+
+	measure Deductions = CALCULATE ( [Total Expenses], 'gold dim_category'[statement_group] = "Deductions from Revenue" )
+		formatString: #,##0.00
+		displayFolder: DRE
+		lineageTag: e7c0b989-5c40-4ab8-94be-e4d3ec45292f
+
+	measure 'Net Revenue' = [Total Revenue] - [Deductions]
+		formatString: #,##0.00
+		displayFolder: DRE
+		lineageTag: a85ace18-1187-42dc-9ff1-ec9aea0f0778
+
+	measure COGS = CALCULATE ( [Total Expenses], 'gold dim_category'[statement_group] = "Cost of Goods Sold" )
+		formatString: #,##0.00
+		displayFolder: DRE
+		lineageTag: 32477481-5fe7-4a11-8037-ecdeb772266a
+
+	measure 'Gross Profit' = [Net Revenue] - [COGS]
+		formatString: #,##0.00
+		displayFolder: DRE
+		lineageTag: bab229d2-f482-493c-bf5e-e618cf5cc29a
+
+	measure 'Gross Margin %' = DIVIDE ( [Gross Profit], [Net Revenue] )
+		formatString: 0.0%
+		displayFolder: DRE
+		lineageTag: 69e0e8a5-3038-415e-85eb-ccf82e6a3701
+
+	measure 'Selling Expenses' = CALCULATE ( [Total Expenses], 'gold dim_category'[statement_group] = "Selling Expenses" )
+		formatString: #,##0.00
+		displayFolder: DRE
+		lineageTag: 2563d666-1246-4bb8-9b82-329eae593454
+
+	measure 'Administrative Expenses' = CALCULATE ( [Total Expenses], 'gold dim_category'[statement_group] = "Administrative Expenses" )
+		formatString: #,##0.00
+		displayFolder: DRE
+		lineageTag: c152db0f-1b5e-4697-90a2-a3fde69690e4
+
+	measure 'Operating Expenses' = CALCULATE ( [Total Expenses], 'gold dim_category'[statement_group] = "Operating Expenses" )
+		formatString: #,##0.00
+		displayFolder: DRE
+		lineageTag: 8dead0a1-af6e-4fba-892e-15e53e8aaeee
+
+	measure 'Unclassified Expenses' = CALCULATE ( [Total Expenses], 'gold dim_category'[statement_group] = "Unknown" )
+		formatString: #,##0.00
+		displayFolder: DRE
+		lineageTag: dd65ad4c-fe49-4035-99b0-d79fc1a2c8cb
+
+	measure 'Net Income' = [Gross Profit] - [Selling Expenses] - [Administrative Expenses] - [Operating Expenses] - [Unclassified Expenses]
+		formatString: #,##0.00
+		displayFolder: DRE
+		lineageTag: a87ef062-a063-471e-98f9-dce4dce17804
+
+	measure 'DRE Value' =
+			SWITCH (
+			    SELECTEDVALUE ( 'DRE Layout'[Order] ),
+			    1, [Total Revenue],
+			    2, - [Deductions],
+			    3, [Net Revenue],
+			    4, - [COGS],
+			    5, [Gross Profit],
+			    6, - [Selling Expenses],
+			    7, - [Administrative Expenses],
+			    8, - [Operating Expenses],
+			    9, - [Unclassified Expenses],
+			    10, [Net Income]
+			)
+		formatString: #,##0.00
+		displayFolder: DRE
+		lineageTag: f7e838b5-c31c-4f0d-bf56-57c11eda1c71
+
+	measure 'DRE % of Gross Revenue' = DIVIDE ( [DRE Value], [Total Revenue] )
+		formatString: 0.0%
+		displayFolder: DRE
+		lineageTag: ae8e0808-0fd4-46fa-8192-44faeba081dd
+
+	partition _Measures = m
+		mode: import
+		source =
+				let
+				    Source = Table.FromRows(Json.Document(Binary.Decompress(Binary.FromText("i44FAA==", BinaryEncoding.Base64), Compression.Deflate)), let _t = ((type nullable text) meta [Serialized.Text = true]) in type table [Column1 = _t]),
+				    #"Changed Type" = Table.TransformColumnTypes(Source,{{"Column1", type text}}),
+				    #"Removed Columns" = Table.RemoveColumns(#"Changed Type",{"Column1"})
+				in
+				    #"Removed Columns"
+
+	annotation PBI_ResultType = Table
+

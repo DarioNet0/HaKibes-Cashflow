@@ -1,0 +1,152 @@
+{
+  "version": "1.1.0",
+  "diagrams": [
+    {
+      "ordinal": 0,
+      "scrollPosition": {
+        "x": 9.9999999999999964,
+        "y": 0
+      },
+      "nodes": [
+        {
+          "location": {
+            "x": 0,
+            "y": 669.87942524915479
+          },
+          "nodeIndex": "gold dim_category",
+          "nodeLineageTag": "fc1127b5-4678-4365-b742-6201fd8c2f51",
+          "size": {
+            "height": 200,
+            "width": 234
+          },
+          "zIndex": 1
+        },
+        {
+          "location": {
+            "x": 9.580101148552103,
+            "y": 184.80691024201053
+          },
+          "nodeIndex": "gold dim_customer",
+          "nodeLineageTag": "ccc00d35-0c9c-4bd8-a4ae-bf414a140fcb",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 2
+        },
+        {
+          "location": {
+            "x": 316.88869877548115,
+            "y": 59.182965448478427
+          },
+          "nodeIndex": "gold dim_date",
+          "nodeLineageTag": "b19097a0-2ce7-4e3e-8b0d-e93e4824b470",
+          "size": {
+            "height": 361,
+            "width": 234
+          },
+          "zIndex": 7
+        },
+        {
+          "location": {
+            "x": 347.94773361187811,
+            "y": 855.20656047443617
+          },
+          "nodeIndex": "gold dim_payment_method",
+          "nodeLineageTag": "48a4011f-b64d-4c29-9c28-686e8ded504f",
+          "size": {
+            "height": 128,
+            "width": 234
+          },
+          "zIndex": 3
+        },
+        {
+          "location": {
+            "x": 323.82800964421745,
+            "y": 539.18633076401488
+          },
+          "nodeIndex": "gold dim_product",
+          "nodeLineageTag": "ee5bea90-00b3-4059-a55d-b02619658d19",
+          "size": {
+            "height": 128,
+            "width": 234
+          },
+          "zIndex": 4
+        },
+        {
+          "location": {
+            "x": 686.83306707182282,
+            "y": 90.779930991915208
+          },
+          "nodeIndex": "gold dim_supplier",
+          "nodeLineageTag": "6ba9e352-f9e5-44d8-9673-641c5f90129b",
+          "size": {
+            "height": 200,
+            "width": 234
+          },
+          "zIndex": 5
+        },
+        {
+          "location": {
+            "x": 1120.0388051259756,
+            "y": 239.04299286179548
+          },
+          "nodeIndex": "gold fact_expenses",
+          "nodeLineageTag": "9632a20f-05d4-45d3-9626-d6be6dafd461",
+          "size": {
+            "height": 296,
+            "width": 234
+          },
+          "zIndex": 6
+        },
+        {
+          "location": {
+            "x": 1064.3170340768429,
+            "y": 750.0075719599572
+          },
+          "nodeIndex": "gold fact_revenue",
+          "nodeLineageTag": "a5d13883-523a-4e0e-92de-cf2f66bac12f",
+          "size": {
+            "height": 296,
+            "width": 234
+          },
+          "zIndex": 8
+        },
+        {
+          "location": {
+            "x": 1404.0388051259756,
+            "y": 474.29172850489408
+          },
+          "nodeIndex": "_Measures",
+          "nodeLineageTag": "1816b22b-ea93-48bc-8e44-c76f32310902",
+          "size": {
+            "height": 104,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1688.0388051259756,
+            "y": 437.13995840523216
+          },
+          "nodeIndex": "DRE Layout",
+          "nodeLineageTag": "d406d40c-60d0-4671-b205-e8a9359a3fc5",
+          "size": {
+            "height": 152,
+            "width": 234
+          },
+          "zIndex": 0
+        }
+      ],
+      "name": "All tables",
+      "zoomValue": 100.00000000000004,
+      "pinKeyFieldsToTop": false,
+      "showExtraHeaderInfo": false,
+      "hideKeyFieldsWhenCollapsed": false,
+      "tablesLocked": false
+    }
+  ],
+  "selectedDiagram": "All tables",
+  "defaultDiagram": "All tables"
+}

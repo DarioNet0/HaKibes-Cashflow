@@ -1,0 +1,31 @@
+table 'gold dim_product'
+	lineageTag: ee5bea90-00b3-4059-a55d-b02619658d19
+
+	column sk_product
+		dataType: string
+		isHidden
+		lineageTag: fccab289-a2c2-486f-a910-1092bb6ccd3e
+		summarizeBy: none
+		sourceColumn: sk_product
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column product
+		dataType: string
+		lineageTag: 187b3dfd-bd4c-475d-94d4-fcb4f50664c6
+		summarizeBy: none
+		sourceColumn: product
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'gold dim_product' = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database("192.168.122.1:5433", "cashflow"),
+				    gold_dim_product = Source{[Schema="gold",Item="dim_product"]}[Data]
+				in
+				    gold_dim_product
+

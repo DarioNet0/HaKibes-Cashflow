@@ -1,0 +1,121 @@
+table 'gold dim_customer'
+	lineageTag: ccc00d35-0c9c-4bd8-a4ae-bf414a140fcb
+
+	column sk_customer
+		dataType: string
+		isHidden
+		lineageTag: 5bddf5f0-ffb1-4c9d-927d-fedf2e5930dc
+		summarizeBy: none
+		sourceColumn: sk_customer
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column bk_customer_id
+		dataType: string
+		lineageTag: 04deacc1-a364-4344-b4fe-99536bc25ad5
+		summarizeBy: none
+		sourceColumn: bk_customer_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column customer_type
+		dataType: string
+		lineageTag: 327871e5-5566-4356-ace1-a79764c76f87
+		summarizeBy: none
+		sourceColumn: customer_type
+
+		annotation SummarizationSetBy = Automatic
+
+	column document
+		dataType: string
+		lineageTag: 47439ffd-d1ad-452c-bd84-60571a8e0ac6
+		summarizeBy: none
+		sourceColumn: document
+
+		annotation SummarizationSetBy = Automatic
+
+	column email
+		dataType: string
+		lineageTag: 1e57be60-d6ed-408f-9d53-00c3a61eef93
+		summarizeBy: none
+		sourceColumn: email
+
+		annotation SummarizationSetBy = Automatic
+
+	column street
+		dataType: string
+		lineageTag: df133a26-04d1-4331-a746-27054f848a82
+		summarizeBy: none
+		sourceColumn: street
+
+		annotation SummarizationSetBy = Automatic
+
+	column street_number
+		dataType: string
+		lineageTag: 2f507b5e-c698-4697-91dd-aa7cbbfa673c
+		summarizeBy: none
+		sourceColumn: street_number
+
+		annotation SummarizationSetBy = Automatic
+
+	column neighborhood
+		dataType: string
+		lineageTag: d931c27b-14db-49e5-b92e-576b64692efa
+		summarizeBy: none
+		sourceColumn: neighborhood
+
+		annotation SummarizationSetBy = Automatic
+
+	column zip_code
+		dataType: string
+		lineageTag: 3284e4c0-6f84-4898-b7c6-62ae8efb6ff6
+		summarizeBy: none
+		sourceColumn: zip_code
+
+		annotation SummarizationSetBy = Automatic
+
+	column city
+		dataType: string
+		lineageTag: 0b11ae5f-49e9-48b1-9b45-2a3f022fb1e6
+		summarizeBy: none
+		sourceColumn: city
+
+		annotation SummarizationSetBy = Automatic
+
+	column state
+		dataType: string
+		lineageTag: e25e3834-d772-4ab1-ac73-d42c01d1c20d
+		summarizeBy: none
+		sourceColumn: state
+
+		annotation SummarizationSetBy = Automatic
+
+	column valid_from
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: e7f8a615-6a5c-4dc1-afe3-14cab8145e14
+		summarizeBy: none
+		sourceColumn: valid_from
+
+		annotation SummarizationSetBy = Automatic
+
+	column valid_to
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 1543fc3d-3c2d-493e-9cdb-952a1e050f10
+		summarizeBy: none
+		sourceColumn: valid_to
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'gold dim_customer' = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database("192.168.122.1:5433", "cashflow"),
+				    gold_dim_customer = Source{[Schema="gold",Item="dim_customer"]}[Data]
+				in
+				    gold_dim_customer
+

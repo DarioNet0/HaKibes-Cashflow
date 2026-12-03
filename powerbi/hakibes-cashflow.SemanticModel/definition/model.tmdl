@@ -1,0 +1,29 @@
+model Model
+	culture: en-US
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: en-US
+	maxParallelismPerRefresh: 1
+	valueFilterBehavior: independent
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation __PBI_TimeIntelligenceEnabled = 0
+
+annotation PBI_ProTooling = ["DevMode"]
+
+annotation PBI_QueryOrder = ["gold dim_category","gold dim_customer","gold dim_date","gold dim_product","gold dim_supplier","gold dim_payment_method","gold fact_expenses","gold fact_revenue","_Measures"]
+
+ref table 'gold dim_category'
+ref table 'gold dim_customer'
+ref table 'gold dim_date'
+ref table 'gold dim_product'
+ref table 'gold dim_supplier'
+ref table 'gold dim_payment_method'
+ref table 'gold fact_expenses'
+ref table 'gold fact_revenue'
+ref table _Measures
+ref table 'DRE Layout'
+
+ref cultureInfo en-US
+

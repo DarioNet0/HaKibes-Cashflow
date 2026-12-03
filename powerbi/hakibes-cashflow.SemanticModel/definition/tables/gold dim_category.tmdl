@@ -1,0 +1,57 @@
+table 'gold dim_category'
+	lineageTag: fc1127b5-4678-4365-b742-6201fd8c2f51
+
+	column sk_category
+		dataType: string
+		isHidden
+		lineageTag: 737fedac-9b95-4309-84e5-2e7841ed2cc8
+		summarizeBy: none
+		sourceColumn: sk_category
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column category
+		dataType: string
+		lineageTag: 2c012dab-afe2-46f4-94e5-1fdcb8a3ff17
+		summarizeBy: none
+		sourceColumn: category
+
+		annotation SummarizationSetBy = Automatic
+
+	column subcategory
+		dataType: string
+		lineageTag: 915e0afd-6851-4946-b262-9dece637c832
+		summarizeBy: none
+		sourceColumn: subcategory
+
+		annotation SummarizationSetBy = Automatic
+
+	column statement_group
+		dataType: string
+		lineageTag: bb7a5607-1ab1-40ac-9b6e-044fa33c41d3
+		summarizeBy: none
+		sourceColumn: statement_group
+		sortByColumn: statement_order
+
+		annotation SummarizationSetBy = Automatic
+
+	column statement_order
+		dataType: int64
+		formatString: 0
+		lineageTag: 82ec598c-4138-4ae5-af45-a184dddfe705
+		summarizeBy: none
+		sourceColumn: statement_order
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'gold dim_category' = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database("192.168.122.1:5433", "cashflow"),
+				    gold_dim_category = Source{[Schema="gold",Item="dim_category"]}[Data]
+				in
+				    gold_dim_category
+

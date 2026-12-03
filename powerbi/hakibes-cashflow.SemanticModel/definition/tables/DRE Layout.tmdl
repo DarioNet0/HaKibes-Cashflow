@@ -1,0 +1,51 @@
+table 'DRE Layout'
+	lineageTag: d406d40c-60d0-4671-b205-e8a9359a3fc5
+
+	column Order
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: f80a2f1b-375a-438e-864a-ff81faee9aed
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Order]
+
+	column Line
+		dataType: string
+		lineageTag: 5c1651d3-1e21-46b0-a529-e7f7a35784d0
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Line]
+		sortByColumn: Order
+
+	column 'Is Subtotal'
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 1a69a872-f577-48f3-acde-3f4ab5488880
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Is Subtotal]
+
+	partition 'DRE Layout' = calculated
+		mode: import
+		source =
+				DATATABLE (
+					"Order", INTEGER,
+					"Line", STRING,
+					"Is Subtotal", BOOLEAN,
+					{
+						{ 1, "Gross Revenue", FALSE },
+						{ 2, "(-) Deductions", FALSE },
+						{ 3, "= Net Revenue", TRUE },
+						{ 4, "(-) Cost of Goods Sold", FALSE },
+						{ 5, "= Gross Profit", TRUE },
+						{ 6, "(-) Selling Expenses", FALSE },
+						{ 7, "(-) Administrative Expenses", FALSE },
+						{ 8, "(-) Operating Expenses", FALSE },
+						{ 9, "(-) Unclassified Expenses", FALSE },
+						{ 10, "= Net Income", TRUE }
+					}
+				)
+
+	annotation PBI_Id = 85ba0b433aba429a8827860e573d3659
+

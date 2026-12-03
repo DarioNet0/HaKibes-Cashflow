@@ -1,0 +1,105 @@
+table 'gold fact_revenue'
+	lineageTag: a5d13883-523a-4e0e-92de-cf2f66bac12f
+
+	column sale_id
+		dataType: string
+		lineageTag: 4cdd4241-6b0c-4926-b808-303bb8fd041e
+		summarizeBy: none
+		sourceColumn: sale_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column sale_date
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: a3287a92-9d0a-46f7-9266-641e0a8bbeb6
+		summarizeBy: none
+		sourceColumn: sale_date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column sk_sale_date
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 8d476542-441c-4c4e-8f84-0a330c739204
+		summarizeBy: none
+		sourceColumn: sk_sale_date
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column sk_customer
+		dataType: string
+		isHidden
+		lineageTag: 70c2aabd-7919-47c3-8951-fc4419723253
+		summarizeBy: none
+		sourceColumn: sk_customer
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column sk_product
+		dataType: string
+		isHidden
+		lineageTag: 66201fa5-4b40-42a6-b3af-dcda193f22aa
+		summarizeBy: none
+		sourceColumn: sk_product
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column sk_payment_method
+		dataType: string
+		isHidden
+		lineageTag: f3fb37d7-346e-4c4d-bf6b-5bff36622133
+		summarizeBy: none
+		sourceColumn: sk_payment_method
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column quantity
+		dataType: int64
+		formatString: 0
+		lineageTag: e349c7df-116a-4323-9746-602b3af09435
+		summarizeBy: sum
+		sourceColumn: quantity
+
+		annotation SummarizationSetBy = Automatic
+
+	column unit_price
+		dataType: double
+		lineageTag: c8c11f9a-3faf-4ed4-b3ec-6efda1ebd0cc
+		summarizeBy: sum
+		sourceColumn: unit_price
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column sale_amount
+		dataType: double
+		lineageTag: 89c8cecd-a30d-432e-9870-0495dbde523d
+		summarizeBy: none
+		sourceColumn: sale_amount
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition 'gold fact_revenue' = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database("192.168.122.1:5433", "cashflow"),
+				    gold_fact_revenue = Source{[Schema="gold",Item="fact_revenue"]}[Data]
+				in
+				    gold_fact_revenue
+

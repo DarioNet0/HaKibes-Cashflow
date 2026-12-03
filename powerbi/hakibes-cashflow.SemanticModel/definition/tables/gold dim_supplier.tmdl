@@ -1,0 +1,57 @@
+table 'gold dim_supplier'
+	lineageTag: 6ba9e352-f9e5-44d8-9673-641c5f90129b
+
+	column sk_supplier
+		dataType: string
+		isHidden
+		lineageTag: 48815b80-8ad3-4852-be4b-3dc32d034fc9
+		summarizeBy: none
+		sourceColumn: sk_supplier
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column supplier_name
+		dataType: string
+		lineageTag: 4d6a87f6-3b2c-4c45-b9f7-bd60f2b553ee
+		summarizeBy: none
+		sourceColumn: supplier_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column bk_supplier_cnpj
+		dataType: string
+		lineageTag: c3399f1b-7a55-425c-8921-e00dfa9a23bf
+		summarizeBy: none
+		sourceColumn: bk_supplier_cnpj
+
+		annotation SummarizationSetBy = Automatic
+
+	column valid_from
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: dc31fb90-d17d-41fe-8fb4-b0514291aba4
+		summarizeBy: none
+		sourceColumn: valid_from
+
+		annotation SummarizationSetBy = Automatic
+
+	column valid_to
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: d2386c1e-25f7-4099-a7f0-bd3107d2a91a
+		summarizeBy: none
+		sourceColumn: valid_to
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'gold dim_supplier' = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database("192.168.122.1:5433", "cashflow"),
+				    gold_dim_supplier = Source{[Schema="gold",Item="dim_supplier"]}[Data]
+				in
+				    gold_dim_supplier
+

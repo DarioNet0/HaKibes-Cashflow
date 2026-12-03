@@ -21,3 +21,7 @@ cashflow_dbt/logs/
 .vscode/
 logs/
 cashflow_dbt/.user.yml
+
+# Power BI
+powerbi/**/.pbi/localSettings.json
+powerbi/**/.pbi/cache.abf
