@@ -22,6 +22,8 @@ models:
     marts:
       +schema: gold
       +materialized: table
+      +grants:
+        select: ['powerbi_reader']
 
     intermediate:
       +schema: silver

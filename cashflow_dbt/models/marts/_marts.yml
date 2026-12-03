@@ -46,3 +46,63 @@ models:
         data_tests:
           - not_null
           - unique
+  - name: fact_revenue
+    columns:
+      - name: sk_product
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_product')
+                field: sk_product
+      - name: sk_customer
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_customer')
+                field: sk_customer
+      - name: sk_payment_method
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_payment_method')
+                field: sk_payment_method
+      - name: sk_sale_date
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_date')
+                field: sk_date
+
+  - name: fact_expenses
+    columns:
+      - name: sk_supplier
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_supplier')
+                field: sk_supplier
+      - name: sk_category
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_category')
+                field: sk_category
+      - name: sk_payment_method
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_payment_method')
+                field: sk_payment_method
+      - name: sk_competence_date
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_date')
+                field: sk_date
+      - name: sk_payment_date
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_date')
+                field: sk_date
+
