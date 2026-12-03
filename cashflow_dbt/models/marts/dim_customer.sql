@@ -17,7 +17,6 @@ with customers as (
         state,
         dbt_valid_from,
         dbt_valid_to,
-        -- the first version must cover sales made before the first snapshot ran
         row_number() over (
             partition by customer_id
             order by dbt_valid_from

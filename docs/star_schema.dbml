@@ -1,7 +1,3 @@
-// HaKibes Cashflow - gold layer (Postgres schema: gold)
-// surrogate keys: md5 hash (dbt_utils.generate_surrogate_key), '-1' = unknown member
-// dim_date key: yyyymmdd int, -1 = unknown
-
 Table fact_revenue {
   sale_id varchar [pk, note: 'degenerate dimension']
   sale_date date

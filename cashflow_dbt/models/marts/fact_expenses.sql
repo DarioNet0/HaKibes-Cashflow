@@ -34,7 +34,6 @@ select
     e.competence_date,
     e.payment_date,
     coalesce(ddcd.sk_date, -1)              as sk_competence_date,
-    -- open expenses have not left the cash yet, so they get the unknown date
     case
         when e.status = 'Paid' then coalesce(ddpd.sk_date, -1)
         else -1

@@ -10,8 +10,8 @@ Faker.seed(42)
 START_DATE = date(2023, 1, 1)
 END_DATE = date.today()
 YEARLY_INFLATION = 0.05
-YEARLY_GROWTH = 0.10     # raw material purchases follow sales growth
-DAS_RATE = 0.06          # Simples Nacional tax: 6% of the month's revenue
+YEARLY_GROWTH = 0.10
+DAS_RATE = 0.06
 PROJECT_DIR = Path(__file__).resolve().parents[2]
 RAW_DIR = PROJECT_DIR / "data" / "raw"
 REVENUE_FILE = RAW_DIR / "RevenueData.csv"
@@ -20,7 +20,6 @@ rows = []
 
 
 def weighted_choice(weights):
-    """Pick a key from {value: probability}. fake.random_element ignores the weights."""
     return fake.random.choices(list(weights), weights=list(weights.values()))[0]
 
 
@@ -120,7 +119,6 @@ for month in month_starts(START_DATE, END_DATE):
                         random_amount(low, high),
                         fake.random_element(["PIX", "Credit Card", "Boleto"]))
 
-# DAS: competence is the last day of the revenue month, paid on the 20th of the next month
 if not REVENUE_FILE.exists():
     raise SystemExit(f"{REVENUE_FILE} not found: run revenue_data_gen.py first")
 
@@ -131,7 +129,7 @@ das_supplier = make_supplier()
 for period, month_revenue in monthly_revenue.items():
     competence = period.end_time.date()
     if competence > END_DATE:
-        continue  # the current month is not closed yet
+        continue
     due_date = (competence + timedelta(days=1)).replace(day=20)
     add_expense(competence, "Taxes", "Simples Nacional (DAS)", "Deductions from Revenue",
                 das_supplier, round(month_revenue * DAS_RATE, 2), "Boleto",

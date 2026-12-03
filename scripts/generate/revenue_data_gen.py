@@ -13,8 +13,8 @@ RAW_DIR = PROJECT_DIR / "data" / "raw"
 
 START_DATE = date(2023, 1, 1)
 END_DATE = date.today()
-YEARLY_GROWTH = 0.10     # sales volume grows 10% a year
-WEEKEND_BOOST = 1.3      # 30% more sales on Saturdays and Sundays
+YEARLY_GROWTH = 0.10
+WEEKEND_BOOST = 1.3
 N_CUSTOMERS = 300
 
 fake.add_provider(DynamicProvider(
@@ -33,7 +33,6 @@ product_prices = {
 
 
 def weighted_choice(weights):
-    """Pick a key from {value: probability}. fake.random_element ignores the weights."""
     return fake.random.choices(list(weights), weights=list(weights.values()))[0]
 
 

@@ -5,7 +5,6 @@ with suppliers as (
         supplier_cnpj,
         dbt_valid_from,
         dbt_valid_to,
-        -- the first version must cover expenses made before the first snapshot ran
         row_number() over (
             partition by supplier_cnpj
             order by dbt_valid_from
