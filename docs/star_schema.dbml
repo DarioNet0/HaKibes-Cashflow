@@ -1,71 +1,86 @@
+// HaKibes Cashflow - gold layer (Postgres schema: gold)
+// surrogate keys: md5 hash (dbt_utils.generate_surrogate_key), '-1' = unknown member
+// dim_date key: yyyymmdd int, -1 = unknown
+
 Table fact_revenue {
-  sale_id varchar [note: 'degenerate dimension']
+  sale_id varchar [pk, note: 'degenerate dimension']
+  sale_date date
   sk_sale_date int
-  sk_customer int
-  sk_product int
-  sk_payment_method int
+  sk_customer varchar
+  sk_product varchar
+  sk_payment_method varchar
   quantity int
   unit_price numeric [note: 'non-additive']
   sale_amount numeric
-  Note: 'Grain: one row per product per sale'
+  Note: 'Grain: one row per sale (one product per sale). Cash basis: revenue counts on the sale date.'
 }
 
-Table fact_expense {
-  expense_id varchar [note: 'degenerate dimension']
-  sk_competence_date int [note: 'DRE']
-  sk_payment_date int [note: 'cash flow, -1 if unpaid']
-  sk_supplier int
-  sk_category int
-  sk_payment_method int
-  payment_status varchar [note: 'paid or pending']
+Table fact_expenses {
+  expense_id varchar [pk, note: 'degenerate dimension']
+  competence_date date
+  payment_date date [note: 'due date while the expense is open']
+  sk_competence_date int [note: 'DRE (accrual), active relationship']
+  sk_payment_date int [note: 'cash flow, inactive relationship, -1 if open']
+  sk_supplier varchar
+  sk_category varchar
+  sk_payment_method varchar
+  payment_status varchar [note: 'Paid or Open']
   amount numeric
   Note: 'Grain: one row per expense'
 }
 
 Table dim_date {
-  sk_date int [pk, note: 'yyyymmdd, -1 = unknown']
+  sk_date int [pk]
   full_date date
-  day int
-  month int
-  month_name varchar
-  quarter int
   year int
-  weekday varchar
+  quarter int
+  month_number int
+  month_padded varchar
+  month_name varchar
+  year_month varchar
+  day int
+  weekday_number int
+  weekday_name varchar
   is_weekend boolean
 }
 
 Table dim_customer {
-  sk_customer int [pk]
+  sk_customer varchar [pk]
   bk_customer_id varchar
   customer_type varchar
   customer_name varchar
   document varchar
   email varchar
+  phone_digits varchar
+  phone_type varchar
+  area_code varchar
   street varchar
   street_number varchar
   neighborhood varchar
   zip_code varchar
   city varchar
   state varchar
-  phone_digits varchar
-  phone_type varchar
-  area_code varchar
-}
-
-Table dim_product {
-  sk_product int [pk]
-  bk_product_id varchar
-  product varchar
+  valid_from timestamp
+  valid_to timestamp
+  Note: 'SCD Type 2 (snp_customers)'
 }
 
 Table dim_supplier {
-  sk_supplier int [pk]
-  supplier_cnpj varchar [note: 'business key']
+  sk_supplier varchar [pk]
   supplier_name varchar
+  bk_supplier_cnpj varchar
+  valid_from timestamp
+  valid_to timestamp
+  Note: 'SCD Type 2 (snp_suppliers)'
+}
+
+Table dim_product {
+  sk_product varchar [pk, note: 'hash of the product name']
+  product varchar
 }
 
 Table dim_category {
-  sk_category int [pk]
+  sk_category varchar [pk]
   category varchar
   subcategory varchar
   statement_group varchar [note: 'DRE line']
@@ -73,8 +88,9 @@ Table dim_category {
 }
 
 Table dim_payment_method {
-  sk_payment_method int [pk]
+  sk_payment_method varchar [pk]
   payment_method varchar
+  Note: 'conformed: used by both facts'
 }
 
 // fact_revenue
@@ -83,9 +99,9 @@ Ref: fact_revenue.sk_customer > dim_customer.sk_customer
 Ref: fact_revenue.sk_product > dim_product.sk_product
 Ref: fact_revenue.sk_payment_method > dim_payment_method.sk_payment_method
 
-// fact_expense (dim_date is used twice: role-playing)
-Ref: fact_expense.sk_competence_date > dim_date.sk_date
-Ref: fact_expense.sk_payment_date > dim_date.sk_date
-Ref: fact_expense.sk_supplier > dim_supplier.sk_supplier
-Ref: fact_expense.sk_category > dim_category.sk_category
-Ref: fact_expense.sk_payment_method > dim_payment_method.sk_payment_method
+// fact_expenses (dim_date is used twice: role-playing)
+Ref: fact_expenses.sk_competence_date > dim_date.sk_date
+Ref: fact_expenses.sk_payment_date > dim_date.sk_date
+Ref: fact_expenses.sk_supplier > dim_supplier.sk_supplier
+Ref: fact_expenses.sk_category > dim_category.sk_category
+Ref: fact_expenses.sk_payment_method > dim_payment_method.sk_payment_method

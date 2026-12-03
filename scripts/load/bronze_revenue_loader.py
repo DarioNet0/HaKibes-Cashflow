@@ -60,8 +60,8 @@ with open(REVENUE_FILE, newline="", encoding="utf-8-sig") as f:
     ]
 
 conn = psycopg.connect(
-    host="localhost",
-    port=5433,
+    host=os.getenv("POSTGRES_HOST", "localhost"),
+    port=int(os.getenv("POSTGRES_PORT", "5433")),
     dbname=os.getenv("POSTGRES_DB"),
     user=os.getenv("POSTGRES_USER"),
     password=os.getenv("POSTGRES_PASSWORD"),

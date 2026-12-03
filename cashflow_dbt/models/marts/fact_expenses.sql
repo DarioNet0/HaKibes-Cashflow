@@ -32,8 +32,13 @@ with expenses as (
 select
     e.expense_id,
     e.competence_date,
+    e.payment_date,
     coalesce(ddcd.sk_date, -1)              as sk_competence_date,
-    coalesce(ddpd.sk_date, -1)              as sk_payment_date,
+    -- open expenses have not left the cash yet, so they get the unknown date
+    case
+        when e.status = 'Paid' then coalesce(ddpd.sk_date, -1)
+        else -1
+    end                                     as sk_payment_date,
     coalesce(ds.sk_supplier, '-1')          as sk_supplier,
     coalesce(dc.sk_category, '-1')          as sk_category,
     coalesce(dpm.sk_payment_method, '-1')   as sk_payment_method,
@@ -46,6 +51,8 @@ from expenses e
         on ddpd.full_date = e.payment_date
     left join {{ ref('dim_supplier') }} ds
         on ds.bk_supplier_cnpj = e.supplier_cnpj
+        and e.competence_date >= ds.valid_from
+        and e.competence_date < ds.valid_to
     left join {{ ref('dim_category') }} dc
         on dc.category = e.category
         and dc.subcategory = e.subcategory

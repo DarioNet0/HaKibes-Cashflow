@@ -46,8 +46,13 @@ models:
         data_tests:
           - not_null
           - unique
+
   - name: fact_revenue
     columns:
+      - name: sale_id
+        data_tests:
+          - unique
+          - not_null
       - name: sk_product
         data_tests:
           - relationships:
@@ -75,6 +80,10 @@ models:
 
   - name: fact_expenses
     columns:
+      - name: expense_id
+        data_tests:
+          - unique
+          - not_null
       - name: sk_supplier
         data_tests:
           - relationships:
@@ -105,4 +114,3 @@ models:
               arguments:
                 to: ref('dim_date')
                 field: sk_date
-

@@ -1,4 +1,3 @@
-from collections import OrderedDict
 from datetime import date, timedelta
 from pathlib import Path
 
@@ -11,10 +10,18 @@ Faker.seed(42)
 START_DATE = date(2023, 1, 1)
 END_DATE = date.today()
 YEARLY_INFLATION = 0.05
+YEARLY_GROWTH = 0.10     # raw material purchases follow sales growth
+DAS_RATE = 0.06          # Simples Nacional tax: 6% of the month's revenue
 PROJECT_DIR = Path(__file__).resolve().parents[2]
 RAW_DIR = PROJECT_DIR / "data" / "raw"
+REVENUE_FILE = RAW_DIR / "RevenueData.csv"
 
 rows = []
+
+
+def weighted_choice(weights):
+    """Pick a key from {value: probability}. fake.random_element ignores the weights."""
+    return fake.random.choices(list(weights), weights=list(weights.values()))[0]
 
 
 def make_supplier():
@@ -56,7 +63,6 @@ monthly_expenses = [
     ("Utilities", "Cooking gas", "Operating Expenses", 15, 300, 650, "PIX"),
     ("Utilities", "Internet and phone", "Operating Expenses", 10, 180, 180, "Boleto"),
     ("Services", "Accounting", "Administrative Expenses", 10, 800, 800, "PIX"),
-    ("Taxes", "Simples Nacional (DAS)", "Deductions from Revenue", 20, 1500, 3000, "Boleto"),
 ]
 monthly_suppliers = {item[1]: make_supplier() for item in monthly_expenses}
 
@@ -81,7 +87,7 @@ raw_materials = {
     "Boxes and bags": ("Packaging", 100, 350),
 }
 material_suppliers = {name: make_supplier() for name in raw_materials}
-payment_terms = OrderedDict([(0, 0.4), (14, 0.3), (28, 0.3)])  # days to pay
+payment_terms = {0: 0.4, 14: 0.3, 28: 0.3}  # days to pay
 
 week = START_DATE
 while week <= END_DATE:
@@ -90,9 +96,11 @@ while week <= END_DATE:
             purchase_date = week + timedelta(days=fake.random_int(min=0, max=5))
             if purchase_date > END_DATE:
                 continue
-            term = fake.random_element(payment_terms)
+            term = weighted_choice(payment_terms)
+            growth = (1 + YEARLY_GROWTH) ** ((purchase_date - START_DATE).days / 365)
             add_expense(purchase_date, category, subcategory, "Cost of Goods Sold",
-                        material_suppliers[subcategory], random_amount(low, high),
+                        material_suppliers[subcategory],
+                        round(random_amount(low, high) * growth, 2),
                         "PIX" if term == 0 else "Boleto", term)
     week += timedelta(days=7)
 
@@ -111,6 +119,23 @@ for month in month_starts(START_DATE, END_DATE):
             add_expense(competence, category, subcategory, group, make_supplier(),
                         random_amount(low, high),
                         fake.random_element(["PIX", "Credit Card", "Boleto"]))
+
+# DAS: competence is the last day of the revenue month, paid on the 20th of the next month
+if not REVENUE_FILE.exists():
+    raise SystemExit(f"{REVENUE_FILE} not found: run revenue_data_gen.py first")
+
+revenue = pd.read_csv(REVENUE_FILE, encoding="utf-8-sig", parse_dates=["sale_date"])
+monthly_revenue = revenue.groupby(revenue["sale_date"].dt.to_period("M"))["sale_amount"].sum()
+das_supplier = make_supplier()
+
+for period, month_revenue in monthly_revenue.items():
+    competence = period.end_time.date()
+    if competence > END_DATE:
+        continue  # the current month is not closed yet
+    due_date = (competence + timedelta(days=1)).replace(day=20)
+    add_expense(competence, "Taxes", "Simples Nacional (DAS)", "Deductions from Revenue",
+                das_supplier, round(month_revenue * DAS_RATE, 2), "Boleto",
+                (due_date - competence).days)
 
 df = pd.DataFrame(rows).sort_values("competence_date").reset_index(drop=True)
 

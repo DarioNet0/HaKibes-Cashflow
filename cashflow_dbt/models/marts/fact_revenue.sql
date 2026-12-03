@@ -43,6 +43,8 @@ from sales s
         on dd.full_date = s.sale_date
     left join {{ ref('dim_customer') }} dcu
         on dcu.bk_customer_id = s.customer_id
+        and s.sale_date >= dcu.valid_from
+        and s.sale_date < dcu.valid_to
     left join {{ ref('dim_product') }} dp
         on dp.product = s.product
     left join {{ ref('dim_payment_method') }} dpm
